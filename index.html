@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>옐로리본 가이드</title>
+<meta name="theme-color" content="#FFBC00">
+<style>
+:root{
+  --kb:#FFBC00; --kb-deep:#E0A100; --kb-soft:#FFF4D6;
+  --paper:#FBF6EA; --card:#FFFDF7; --sunk:#F2EAD8; --line:#E7DCC4; --line2:#D8C9A8;
+  --ink:#2A2118; --ink2:#4A3C2C; --muted:#8A7A62;
+  --brown:#3B2A1B; --onbrown:#FFF8E8; --green:#2F6B4F; --green-soft:#E4F0E8;
+  --red:#B4453A; --red-soft:#FBE7E3; --blue:#2F5D8A; --blue-soft:#E6EEF7;
+  --shadow:0 1px 0 rgba(59,42,27,.05), 0 10px 22px -18px rgba(59,42,27,.7);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --kb:#FFC933; --kb-deep:#D9A400; --kb-soft:#3A2F12;
+    --paper:#141210; --card:#1C1915; --sunk:#241F19; --line:#302A22; --line2:#443B2E;
+    --ink:#F4EADA; --ink2:#DCCFB9; --muted:#9E9078;
+    --brown:#F1DFA6; --onbrown:#221A08; --green:#7ACBA3; --green-soft:#16281F;
+    --red:#EE9384; --red-soft:#2D1A16; --blue:#9CC0E4; --blue-soft:#182231;
+    --shadow:0 1px 0 rgba(0,0,0,.5), 0 12px 24px -18px rgba(0,0,0,.95);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px rgba(150,120,60,.10) 1px, transparent 0);
+  background-size:20px 20px;
+}
+.app{max-width:820px;margin:0 auto;padding:10px 12px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;min-width:0}
+/* ── 상단 바 ───────────────────────────────── */
+.top{display:flex;align-items:center;gap:8px;min-width:0;padding:2px 0 1px}
+.top .emblem{flex:0 0 auto;font-size:19px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.06))}
+.top .tt{min-width:0;flex:1 1 auto}
+.top h1{margin:0;font-family:Hahmlet,Pretendard,serif;font-weight:600;font-size:19px;line-height:1.16;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{margin:2px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .acts{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.ver{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--muted);padding:2px 5px;border-radius:5px;background:var(--sunk);white-space:nowrap}
+.icobtn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink2);font-size:14px;cursor:pointer}
+.icobtn:active{transform:translateY(1px)}
+/* ── 리본 띠 ───────────────────────────────── */
+.ribbon{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--kb) 0%,var(--kb) 62%,var(--kb-deep) 62%,var(--kb-deep) 76%,#3B2A1B 76%,#3B2A1B 100%);opacity:.9}
+/* ── 검색 ─────────────────────────────────── */
+.search{position:relative;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line2);border-radius:11px;padding:0 9px;min-height:40px;box-shadow:var(--shadow)}
+.search span{font-size:13px;color:var(--muted);flex:0 0 auto}
+.search input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;padding:9px 0}
+.search input:focus{outline:none}
+.search input::placeholder{color:var(--muted)}
+.qx{flex:0 0 auto;width:22px;height:22px;border:0;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:11px;line-height:1;cursor:pointer}
+/* ── 필터 칩 ──────────────────────────────── */
+.chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:29px;padding:0 9px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink2);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--brown);border-color:var(--brown);color:var(--onbrown)}
+.chip.on.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on.mich{background:var(--red);border-color:var(--red);color:#fff}
+.chip .n{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:.75}
+/* ── 권역 탭 ──────────────────────────────── */
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--kb);color:#2A2118}
+.tab .n{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:.8}
+/* ── 뽑기 줄 ──────────────────────────────── */
+.roll{display:flex;gap:6px;align-items:center}
+.roll .btn{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink2);font-family:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;min-width:0}
+.btn:active{transform:translateY(1px)}
+.btn.kb{background:var(--kb);border-color:var(--kb-deep);color:#2A2118}
+.btn.dark{background:var(--brown);border-color:transparent;color:var(--onbrown)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:32px;font-size:12px;padding:0 9px;border-radius:8px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+/* ── 목록 ─────────────────────────────────── */
+.list{display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (min-width:700px){.list{display:grid;grid-template-columns:1fr 1fr;align-items:start}.list>.empty{grid-column:1/-1}}
+.card{position:relative;display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:10px 11px 10px 10px;cursor:pointer;color:inherit;font-family:inherit;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kb)}
+.card.seen::before{background:var(--green)}
+.pin{flex:0 0 auto;width:32px;text-align:center}
+.pin b{display:block;font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;line-height:1.1;color:#2A2118;background:var(--kb);border-radius:8px 8px 8px 2px;padding:4px 0}
+.pin i{display:block;margin-top:3px;font-style:normal;font-size:9.5px;color:var(--muted)}
+.cmain{flex:1 1 auto;min-width:0}
+.cname{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:14.5px;font-weight:800;line-height:1.28;overflow-wrap:anywhere}
+.cname .s{font-size:10.5px;font-weight:700;color:var(--muted)}
+.cdesc{margin-top:2px;font-size:11.5px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--muted);align-items:center}
+.cmeta .addr{overflow-wrap:anywhere}
+.cmeta .price{font-family:"JetBrains Mono",monospace;color:var(--ink2);font-weight:700}
+.crow{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.bd{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.01em}
+.bd.blue{background:var(--blue-soft);color:var(--blue)}
+.bd.mich{background:var(--red-soft);color:var(--red)}
+.bd.mine{background:var(--green-soft);color:var(--green)}
+.bd.star{background:var(--kb-soft);color:var(--kb-deep)}
+.bd.off{background:var(--sunk);color:var(--muted)}
+.quick{margin-left:auto;display:flex;gap:3px}
+.qbtn{width:27px;height:27px;padding:0;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:12.5px;line-height:1;cursor:pointer;opacity:.55}
+.qbtn.on{opacity:1;border-color:var(--kb-deep);background:var(--kb-soft)}
+.empty{margin:16px 0;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+/* ── 시트(모달) ───────────────────────────── */
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet .veil{position:absolute;inset:0;background:rgba(30,20,10,.45);border:0;padding:0;cursor:pointer}
+.panel{position:relative;z-index:1;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);border-radius:18px 18px 0 0;border-top:3px solid var(--kb);padding:12px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 30px rgba(30,20,10,.25)}
+.panel h2{margin:0;font-family:Hahmlet,Pretendard,serif;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.panel h3{margin:0;font-size:12.5px;color:var(--muted);font-weight:800;letter-spacing:.02em}
+.ph{display:flex;align-items:flex-start;gap:8px}
+.ph .x{margin-left:auto;flex:0 0 auto;width:28px;height:28px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--muted);font-size:12px;cursor:pointer}
+.pnote{font-size:11.5px;line-height:1.55;color:var(--ink2);background:var(--kb-soft);border-radius:9px;padding:7px 9px}
+.pdesc{font-size:12.5px;line-height:1.6;color:var(--ink2);overflow-wrap:anywhere}
+.prow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
+.prow b{font-family:"JetBrains Mono",monospace;color:var(--ink);font-weight:700;overflow-wrap:anywhere;min-width:0}
+.acts2{display:flex;gap:6px;flex-wrap:wrap}
+.acts2 .btn{flex:1 1 auto;min-width:110px}
+.sect{border-top:1px dashed var(--line2);padding-top:9px;display:flex;flex-direction:column;gap:7px}
+.markrow{display:flex;gap:6px;flex-wrap:wrap}
+.mbtn{flex:1 1 auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink2);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.mbtn.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+textarea.memo,textarea.revtxt,select.inp,input.inp{width:100%;min-width:0;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;padding:8px 9px;line-height:1.45}
+textarea.memo{min-height:56px;resize:vertical}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:transparent;font-size:19px;line-height:1;padding:2px;cursor:pointer;opacity:.32}
+.stars button.on{opacity:1}
+.rev{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.rev.hd{border-color:var(--line2)}
+.revtop{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.revtop b{font-size:11.5px;color:var(--ink);font-weight:800}
+.revtop .s{color:var(--kb-deep);letter-spacing:-.5px}
+.revtop .del{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:10.5px;cursor:pointer;padding:2px}
+.revtext{font-size:12.5px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.revempty{font-size:11.5px;color:var(--muted)}
+/* 뽑기 */
+.spinbox{border:2px solid var(--kb);border-radius:14px;background:var(--card);padding:14px 12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.spinbox .slot{font-family:Hahmlet,Pretendard,serif;font-size:22px;font-weight:600;line-height:1.25;min-height:28px;overflow-wrap:anywhere;color:var(--ink)}
+.spinbox .slotsub{font-size:11.5px;color:var(--muted)}
+.spinbox.rolling .slot{color:var(--kb-deep)}
+.spinbox .res{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+/* 공지 · 설치 · 관리자 */
+.rel{padding:9px 10px;border-radius:11px;background:var(--card);border:1px solid var(--line)}
+.rel .rt{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800}
+.rel .rd{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted)}
+.rel ul{margin:6px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
+.rel li{font-size:11.5px;line-height:1.5;color:var(--ink2)}
+.hero{border:1px solid var(--line2);border-radius:13px;padding:11px;background:linear-gradient(180deg,var(--kb-soft),var(--card));display:flex;flex-direction:column;gap:5px}
+.hero .k{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--kb-deep)}
+.hero .t{font-family:Hahmlet,Pretendard,serif;font-size:16px;font-weight:600}
+.hero .l{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink2)}
+.hero .maker{align-self:flex-start;font-size:10.5px;font-weight:900;color:#2A2118;background:var(--kb);border-radius:999px;padding:3px 10px}
+.cmd{border:1px solid var(--line);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.cmd .u{width:100%;font-family:"JetBrains Mono",monospace;font-size:10.5px;padding:7px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--sunk);color:var(--ink)}
+.cmd .cmdu{font-family:"JetBrains Mono",Pretendard,monospace;font-size:10.5px;line-height:1.5;color:var(--ink);background:var(--sunk);border:1px solid var(--line2);border-radius:8px;padding:7px 8px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.note{display:flex;gap:7px;padding:9px 10px;border-radius:10px;background:var(--kb-soft);color:var(--kb-deep);font-size:11px;line-height:1.55}
+@media (prefers-color-scheme:dark){.note{color:var(--kb)}}
+.note b{font-weight:900}
+.dev{display:flex;flex-direction:column;gap:6px}
+.devitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:inherit}
+.devitem .ico{flex:0 0 auto;font-size:15px}
+.devitem .b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.devitem .t{font-size:12px;font-weight:800}
+.devitem .s{font-size:10.5px;color:var(--muted)}
+.dl{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--kb-deep);border-radius:11px;background:var(--kb-soft);text-decoration:none;color:inherit}
+.dl .t{font-size:12.5px;font-weight:900}
+.dl .s{font-size:10.5px;color:var(--muted)}
+.dl .chip2{margin-left:auto;font-size:10px;font-weight:800;color:var(--kb-deep);background:var(--card);border-radius:999px;padding:3px 7px}
+.steps{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+.steps li{font-size:11px;line-height:1.5;color:var(--ink2)}
+.addrcopy{-webkit-user-select:text;user-select:text;font-family:"JetBrains Mono",Pretendard,monospace;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--ink);background:var(--sunk);border:1px dashed var(--line2);border-radius:9px;padding:8px 9px;overflow-wrap:anywhere}
+.addrcopy::selection{background:var(--kb);color:#2A2118}
+.adm{display:flex;flex-direction:column;gap:7px;border:1px dashed var(--line2);border-radius:11px;padding:9px 10px;background:var(--sunk)}
+.code{font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:.28em;text-align:center;padding:8px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;color:var(--muted)}
+.fld input,.fld select,.fld textarea{font-weight:400;font-size:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
+.hist{font-size:10.5px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:60;background:rgba(43,32,20,.94);color:#FFF6E2;font-size:12px;font-weight:700;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ── 하단 바 ──────────────────────────────── */
+.footbar{margin-top:6px;padding:8px 4px 2px;border-top:1px solid var(--line);text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:none;user-select:none}
+@media (max-width:360px){
+  .top h1{font-size:17px}.top .sub{font-size:10px}.icobtn{width:28px;height:28px}
+  .chip{font-size:10.5px;padding:0 8px}.tab{font-size:11px;padding:0 7px}
+  .cname{font-size:13.5px}.cdesc{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ribbon"></div>
+  <header class="top">
+    <span class="emblem" id="emblem" role="img" aria-label="옐로리본">🎗️</span>
+    <div class="tt">
+      <h1>옐로리본 가이드</h1>
+      <p class="sub" id="subline">강남 점심 83곳 · 2026.10</p>
+    </div>
+    <div class="acts">
+      <span class="ver" id="verChip">v…</span>
+      <button class="icobtn" id="noticeBtn" type="button" title="공지 · 업데이트 내역" aria-label="공지">📢</button>
+      <button class="icobtn" id="buildBtn" type="button" title="앱 설치 · 설치 파일 받기" aria-label="앱 설치">📲</button>
+    </div>
+  </header>
+
+  <div class="search">
+    <span aria-hidden="true">🔍</span>
+    <input id="q" type="search" placeholder="식당 이름 · 메뉴 · 주소로 찾기" autocomplete="off">
+    <button class="qx" id="qClear" type="button" aria-label="검색 지우기" hidden>✕</button>
+  </div>
+
+  <div class="chips" id="chips">
+    <button class="chip blue" type="button" data-chip="blue">🔵 블루리본</button>
+    <button class="chip mich" type="button" data-chip="michelin">🔴 미쉐린</button>
+    <button class="chip" type="button" data-chip="cheap">💸 1만원 이하</button>
+    <button class="chip" type="button" data-chip="mine">❤️ 찜 · ✅ 가본 곳</button>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="권역"></nav>
+
+  <div class="roll">
+    <button class="btn kb" id="rollBtn" type="button">🎲 오늘 점심 뽑기</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <p class="empty" id="empty" hidden>조건에 맞는 식당이 없어요. 검색어나 필터를 풀어 보세요.</p>
+  <footer class="footbar" id="footbar"><a id="footLink" href="https://github.com/ykpark924/pickle-yellow-ribbon" target="_blank" rel="noopener">개발 · 원심무형</a> | 맵 · 정준영</footer>
+</div>
+
+<!-- 상세 -->
+<div class="sheet" id="detailSheet" hidden>
+  <button class="veil" type="button" data-close="detailSheet" aria-label="닫기"></button>
+  <div class="panel" id="detailPanel" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- 뽑기 -->
+<div class="sheet" id="rollSheet" hidden>
+  <button class="veil" type="button" data-close="rollSheet" aria-label="닫기"></button>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="ph">
+      <h2>🎲 오늘 점심 뽑기</h2>
+      <button class="x" type="button" data-close="rollSheet" aria-label="닫기">✕</button>
+    </div>
+    <p class="pdesc" id="rollScope">지금 걸러진 목록에서 한 곳을 골라 드려요.</p>
+    <div class="spinbox" id="spinBox">
+      <span class="k" style="font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--kb-deep)">TODAY'S PICK</span>
+      <div class="slot" id="slot">누르면 돌아가요</div>
+      <div class="slotsub" id="slotSub">🍽 점심 한 끼, 고민은 여기서 끝</div>
+      <div class="res" id="slotBadges"></div>
+    </div>
+    <div class="acts2">
+      <button class="btn dark" id="rollGo" type="button">🎲 다시 돌리기</button>
+      <button class="btn" id="rollOpen" type="button" hidden>이 집 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공지 -->
+<div class="sheet" id="noticeSheet" hidden>
+  <button class="veil" type="button" data-close="noticeSheet" aria-label="닫기"></button>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="ph">
+      <h2>📢 공지</h2>
+      <button class="x" type="button" data-close="noticeSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="releaseList"></div>
+    <div id="prefaceBox"></div>
+    <button class="btn wide" type="button" data-close="noticeSheet">닫기</button>
+  </div>
+</div>
+
+<!-- 앱 설치 -->
+<div class="sheet" id="buildSheet" hidden>
+  <button class="veil" type="button" data-close="buildSheet" aria-label="닫기"></button>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="ph">
+      <h2>📲 앱 설치</h2>
+      <button class="x" type="button" data-close="buildSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="hero">
+      <span class="k">YELLOW RIBBON GUIDE</span>
+      <span class="t">옐로리본 가이드</span>
+      <p class="l">강남 점심 83곳을 권역·가격·인증으로 찾고, 찜과 리뷰를 남기는 앱이에요.</p>
+      <span class="ver" id="heroVer">v…</span>
+      <span class="maker">제작 · 원심무형</span>
+    </div>
+
+    <div class="sect" style="border-top:0;padding-top:0">
+      <h3>1 · 공개 저장소 한 줄로 설치</h3>
+      <div class="cmd">
+        <span style="font-size:11px;color:var(--muted)">저장소 주소 (공개)</span>
+        <p class="cmdu" id="repoUrl" style="margin:0">https://github.com/ykpark924/pickle-yellow-ribbon</p>
+        <span style="font-size:11px;color:var(--muted)">보낼 문장</span>
+        <p class="cmdu" style="margin:0">https://github.com/ykpark924/pickle-yellow-ribbon 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘</p>
+        <a class="btn kb wide" href="prompt:https://github.com/ykpark924/pickle-yellow-ribbon 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘">💬 이 한 줄로 설치하기</a>
+        <p style="margin:0;font-size:10.5px;line-height:1.5;color:var(--muted)">GitHub 로그인·계정 연결·인증번호(OTP)가 필요 없어요. 저장소는 공개라 그대로 받아 설치됩니다. 주소를 길게 누르면 복사할 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="sect">
+      <h3>2 · 설치 파일(.zip)로 설치</h3>
+      <button class="dl" id="bundleBtn" type="button" style="width:100%;font-family:inherit;cursor:pointer">
+        <span aria-hidden="true">📦</span>
+        <span class="b" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left">
+          <span class="t">설치 파일(.zip) 내려받기</span>
+          <span class="s">페이지·서버 코드·원본 상자가 한 파일에</span>
+        </span>
+        <span class="chip2" id="bundleChip">받기</span>
+      </button>
+      <div class="note">
+        <span aria-hidden="true">📱</span>
+        <div>
+          <b>안드로이드에서 받았다면</b> 공유창에서 <b>피클을 바로 누르지 말고</b>, <b>'내 파일(다운로드)'</b>에 저장한 뒤 피클 채팅 <b>＋</b> → 파일 첨부로 올려 주세요.
+        </div>
+      </div>
+      <ol class="steps">
+        <li><b>위 .zip 내려받기</b> — 누르면 yellow-ribbon.zip 이 저장돼요.</li>
+        <li><b>피클 채팅에 올리고 “이걸로 내 옐로리본 앱 만들어 줘”</b> — 채팅창 ＋ → 파일 첨부로 보내면 같은 앱이 내 계정에 생겨요.</li>
+        <li>이 파일에는 원본 상자(bundle_source.py)가 들어 있어서, 받은 사람이 다시 다른 사람에게 .zip 으로 건넬 수 있어요.</li>
+      </ol>
+    </div>
+
+    <div class="sect">
+      <h3>3 · 원심무형이 만든 다른 앱</h3>
+      <div class="dev">
+        <!-- @dev-apps:start · tools/sync_dev_app_list.py --sync 가 mini-apps/_shared/dev_app_list.json 으로 다시 쓴다 (손으로 고치지 않는다) -->
+        <a class="devitem" href="https://the-way-of-big-fury-prototype.driedgoat8.chatgpt.site/" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true">🎮</span><span class="b"><span class="t">용호유희</span><span class="s">격투 액션 게임 · 새 창에서 열려요</span></span><span aria-hidden="true">›</span>
+        </a>
+        <a class="devitem" href="prompt:https://github.com/ykpark924/pickle-private-messenger 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘">
+          <span class="ico" aria-hidden="true">💬</span><span class="b"><span class="t">전용 메신저</span><span class="s">내 피클에서 열기 또는 자동 설치</span></span><span aria-hidden="true">›</span>
+        </a>
+        <a class="devitem" href="prompt:https://github.com/ykpark924/pickle-travel-planner 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘">
+          <span class="ico" aria-hidden="true">✈️</span><span class="b"><span class="t">여행 계획 및 비용</span><span class="s">내 피클에서 열기 또는 자동 설치</span></span><span aria-hidden="true">›</span>
+        </a>
+        <a class="devitem" href="prompt:https://github.com/ykpark924/pickle-plan-studio 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘">
+          <span class="ico" aria-hidden="true">📝</span><span class="b"><span class="t">기획안 정리소</span><span class="s">내 피클에서 열기 또는 자동 설치</span></span><span aria-hidden="true">›</span>
+        </a>
+        <a class="devitem" href="prompt:https://github.com/ykpark924/pickle-game-arcade 공개 저장소(로그인·인증 없이) 내 피클에서 열거나 설치해줘">
+          <span class="ico" aria-hidden="true">🎮</span><span class="b"><span class="t">게임 공유 플랫폼</span><span class="s">내 피클에서 열기 또는 자동 설치</span></span><span aria-hidden="true">›</span>
+        </a>
+        <!-- @dev-apps:end -->
+      </div>
+      <button class="btn wide" type="button" data-close="buildSheet">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 코드 -->
+<div class="sheet" id="codeSheet" hidden>
+  <button class="veil" type="button" data-close="codeSheet" aria-label="닫기"></button>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="ph">
+      <h2 id="codeTitle">🔑 관리자 등록</h2>
+      <button class="x" type="button" data-close="codeSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="codeBody"></div>
+    <button class="btn wide" type="button" data-close="codeSheet">닫기</button>
+  </div>
+</div>
+
+<!-- 식당 편집(관리자) -->
+<div class="sheet" id="editSheet" hidden>
+  <button class="veil" type="button" data-close="editSheet" aria-label="닫기"></button>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="ph">
+      <h2 id="editTitle">식당 고치기</h2>
+      <button class="x" type="button" data-close="editSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="editBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var VERSION='2026.12.16-r1';
+var NOTICE_SEEN='yr_notice_seen';
+var PICK_KEY='yr_pick';
+var RELEASES=[
+ {v:"2026.12.16-r1", when:"2026-12-16", title:"🎗️ 옐로리본 가이드가 열렸습니다", items:[
+  '강남 점심 83곳을 다섯 갈래로 나눠 담았어요. 회사 근처 · 회사에서 조금 떨어진 곳 · 회사 건너편 · 서초동 쪽 · Coffee 예요.',
+  '식당 이름·메뉴·주소로 찾고, 블루리본 · 미쉐린 · 1만원 이하 · 찜·가본 곳으로 걸러 볼 수 있어요.',
+  '🎲 오늘 점심 뽑기로 한 곳을 골라 드려요.',
+  '식당마다 ❤️ 찜, ✅ 가봄, 한 줄 메모를 남길 수 있어요.',
+  '별점과 한 줄 리뷰를 남기고, 다른 사람이 남긴 리뷰도 볼 수 있어요.',
+  '📲 앱 설치에서 설치 파일(.zip)을 받거나 공개 저장소 한 줄로 설치할 수 있어요.'
+ ]}
+];
+var REGION_EMOJI={near:'🏢',far:'🚶',across:'🚦',seocho:'🏛️',coffee:'☕'};
+
+var DATA=window.initialData||null;
+var ME={isAdmin:false,isOwner:false,marks:{},myReviews:[]};
+var state={region:'all',q:'',chips:{}};
+var reviewCache={};
+var rollPick=null,rollTimer=null,rollTicks=0;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function won(n){
+  if(!n)return '';
+  if(n>=10000){var m=n/10000;return (m%1?m.toFixed(1):m)+'만원';}
+  return (n/1000)+'천원';
+}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on');},1600);}
+function api(path,opt){
+  opt=opt||{};
+  var init={method:opt.method||'GET',headers:{}};
+  if(opt.body){init.headers['Content-Type']='application/json';init.body=JSON.stringify(opt.body);}
+  return fetch(path,init).then(function(r){return r.json().then(function(j){j._status=r.status;return j;});});
+}
+function placeByNo(no){if(!DATA)return null;for(var i=0;i<DATA.places.length;i++){if(DATA.places[i].no===no)return DATA.places[i];}return null;}
+function regionLabel(key){
+  if(!DATA)return key;
+  for(var i=0;i<DATA.regions.length;i++){if(DATA.regions[i].key===key)return DATA.regions[i].label;}
+  return key;
+}
+function marksOf(no){return ME.marks[String(no)]||{liked:0,visited:0,memo:''};}
+
+/* ── 그리기 ───────────────────────────────── */
+function renderTop(){
+  $('verChip').textContent='v'+VERSION;
+  $('heroVer').textContent='v'+VERSION;
+  var total=DATA.total||0;
+  $('subline').textContent='강남 점심 '+total+'곳 · '+(DATA.edition||'2026. 10.');
+}
+function renderTabs(){
+  var host=$('tabs');host.innerHTML='';
+  var all=document.createElement('button');
+  all.className='tab'+(state.region==='all'?' on':'');
+  all.type='button';
+  all.innerHTML='전체 <span class="n">'+DATA.total+'</span>';
+  all.onclick=function(){state.region='all';renderTabs();renderList();};
+  host.appendChild(all);
+  DATA.regions.forEach(function(r){
+    var b=document.createElement('button');
+    b.className='tab'+(state.region===r.key?' on':'');
+    b.type='button';
+    b.innerHTML=esc((REGION_EMOJI[r.key]||'')+' '+r.label)+' <span class="n">'+r.count+'</span>';
+    b.onclick=function(){state.region=r.key;renderTabs();renderList();};
+    host.appendChild(b);
+  });
+}
+function matches(p){
+  if(state.region!=='all'&&p.region!==state.region)return false;
+  if(p.hidden&&!ME.isAdmin)return false;
+  if(state.chips.blue&&p.badges.indexOf('blue')<0)return false;
+  if(state.chips.michelin&&p.badges.indexOf('michelin')<0)return false;
+  if(state.chips.cheap&&!(p.minPrice&&p.minPrice<=10000))return false;
+  if(state.chips.mine){var m=marksOf(p.no);if(!m.liked&&!m.visited)return false;}
+  var q=state.q.trim().toLowerCase();
+  if(!q)return true;
+  var hay=(p.name+' '+p.sub+' '+p.desc+' '+p.addr+' '+p.price+' '+regionLabel(p.region)).toLowerCase();
+  return hay.indexOf(q)>=0;
+}
+function filtered(){return (DATA?DATA.places:[]).filter(matches);}
+function stars(n){var s='';for(var i=1;i<=5;i++){s+=i<=n?'★':'☆';}return s;}
+function renderList(){
+  var host=$('list');host.innerHTML='';
+  var rows=filtered();
+  $('empty').hidden=rows.length>0;
+  rows.forEach(function(p){
+    var m=marksOf(p.no);
+    var card=document.createElement('div');
+    card.className='card'+(m.visited?' seen':'');
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    var badges='';
+    if(state.region==='all')badges+='<span class="bd off">'+esc(regionLabel(p.region))+'</span>';
+    if(p.badges.indexOf('blue')>=0)badges+='<span class="bd blue">🔵 블루리본</span>';
+    if(p.badges.indexOf('michelin')>=0)badges+='<span class="bd mich">🔴 미쉐린</span>';
+    if(p.hidden)badges+='<span class="bd off">숨김</span>';
+    if(p.rc)badges+='<span class="bd star">★ '+p.ravg+' <span style="opacity:.7">'+p.rc+'</span></span>';
+    card.innerHTML=
+      '<span class="pin"><b>'+String(p.no).padStart(2,'0')+'</b></span>'+
+      '<span class="cmain">'+
+        '<span class="cname">'+esc(p.name)+(p.sub?'<span class="s">'+esc(p.sub)+'</span>':'')+'</span>'+
+        '<span class="cdesc">'+esc(p.desc)+'</span>'+
+        '<span class="cmeta"><span class="addr">'+esc(p.addr)+'</span><span class="price">'+esc(p.price)+'</span></span>'+
+        '<span class="crow">'+badges+
+          '<span class="quick">'+
+            '<button class="qbtn'+(m.liked?' on':'')+'" type="button" data-like="'+p.no+'" aria-label="찜">❤️</button>'+
+            '<button class="qbtn'+(m.visited?' on':'')+'" type="button" data-visit="'+p.no+'" aria-label="가봄">✅</button>'+
+          '</span>'+
+        '</span>'+
+      '</span>';
+    card.addEventListener('click',function(ev){
+      var t=ev.target;
+      if(t&&t.getAttribute&&t.getAttribute('data-like')){ev.stopPropagation();toggleMark(+t.getAttribute('data-like'),'liked');return;}
+      if(t&&t.getAttribute&&t.getAttribute('data-visit')){ev.stopPropagation();toggleMark(+t.getAttribute('data-visit'),'visited');return;}
+      openDetail(p.no);
+    });
+    card.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openDetail(p.no);}
+    });
+    host.appendChild(card);
+  });
+}
+function toggleMark(no,kind){
+  var m=marksOf(no);
+  var body={no:no};body[kind]=m[kind]?0:1;
+  api('api/mark',{method:'POST',body:body}).then(function(j){
+    if(!j.ok){toast('기록을 저장하지 못했어요');return;}
+    ME.marks[String(no)]={liked:j.liked,visited:j.visited,memo:j.memo};
+    renderList();
+    toast(kind==='liked'?(j.liked?'❤️ 찜했어요':'찜을 풀었어요'):(j.visited?'✅ 가본 곳에 담았어요':'가봄을 풀었어요'));
+  }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+}
+
+/* ── 상세 ─────────────────────────────────── */
+function openDetail(no){
+  var p=placeByNo(no);if(!p)return;
+  try{localStorage.setItem(PICK_KEY,String(no));}catch(e){}
+  var m=marksOf(no);
+  var panel=$('detailPanel');
+  panel.innerHTML=
+    '<div class="ph"><h2><span style="font-family:\'JetBrains Mono\',monospace;font-size:15px;color:#2A2118;background:var(--kb);border-radius:7px;padding:2px 7px;margin-right:6px">'+String(p.no).padStart(2,'0')+'</span>'+esc(p.name)+(p.sub?' <span style="font-size:11.5px;color:var(--muted);font-weight:700">'+esc(p.sub)+'</span>':'')+'</h2>'+
+    '<button class="x" type="button" data-close="detailSheet" aria-label="닫기">✕</button></div>'+
+    '<div class="prow">'+p.badges.map(function(b){return b==='blue'?'<span class="bd blue">🔵 블루리본</span>':'<span class="bd mich">🔴 미쉐린</span>';}).join('')+
+      '<span class="bd off">'+(REGION_EMOJI[p.region]||'')+' '+esc(regionLabel(p.region))+'</span>'+
+      (p.rc?'<span class="bd star">★ '+p.ravg+' ('+p.rc+')</span>':'')+'</div>'+
+    '<div class="pdesc">'+esc(p.desc)+'</div>'+
+    (p.note?'<div class="pnote">'+esc(p.note)+'</div>':'')+
+    '<div class="prow">💸 <b>'+esc(p.price)+'</b></div>'+
+    '<div class="addrcopy" id="addrBox">📍 '+esc(p.addr)+'</div>'+
+    '<div class="acts2">'+
+      '<button class="btn sm" type="button" id="copyAddr">📋 주소 위주기</button>'+
+      '<span id="mapSlot" style="display:flex;flex:1 1 auto;min-width:0"></span>'+
+    '</div>'+
+    '<div class="sect"><h3>내 기록</h3>'+
+      '<div class="markrow">'+
+        '<button class="mbtn'+(m.liked?' on':'')+'" type="button" id="mLike">❤️ 찜</button>'+
+        '<button class="mbtn'+(m.visited?' on':'')+'" type="button" id="mVisit">✅ 가봄</button>'+
+      '</div>'+
+      '<textarea class="memo" id="memo" maxlength="300" placeholder="한 줄 메모 — 예) 2층, 12시 전에 가면 한산">'+esc(m.memo)+'</textarea>'+
+    '</div>'+
+    '<div class="sect"><h3>리뷰 <span id="revCount"></span></h3>'+
+      '<div id="revWrite"></div>'+
+      '<div id="revList" class="revempty">불러오는 중…</div>'+
+    '</div>'+
+    (ME.isAdmin?'<div class="sect"><h3>관리</h3><div class="acts2">'+
+      '<button class="btn sm" type="button" id="admEdit">✏️ 고치기</button>'+
+      '<button class="btn sm" type="button" id="admHide">'+(p.hidden?'👁 다시 표시':'🗂 숨기기')+'</button>'+
+      '<button class="btn sm" type="button" id="admDel" style="color:var(--red)">🗑 삭제</button>'+
+    '</div></div>':'');
+  $('detailSheet').hidden=false;
+  var mapSlot=$('mapSlot');
+  if(mapSlot){
+    var mapA=document.createElement('a');
+    mapA.className='btn sm';
+    mapA.id='mapLink';
+    mapA.href='prompt:옐로리본 가이드에서 마지막에 본 식당 주소로 지도를 열어 줘';
+    mapA.textContent='🗺 지도로 보기';
+    mapA.style.flex='1 1 auto';
+    mapSlot.appendChild(mapA);
+  }
+
+  $('copyAddr').onclick=function(){selectAddr();};
+  $('mLike').onclick=function(){toggleMark(p.no,'liked');setTimeout(function(){openDetail(p.no);},220);};
+  $('mVisit').onclick=function(){toggleMark(p.no,'visited');setTimeout(function(){openDetail(p.no);},220);};
+  var memoTimer=null;
+  $('memo').addEventListener('input',function(){
+    clearTimeout(memoTimer);
+    var v=$('memo').value;
+    memoTimer=setTimeout(function(){
+      api('api/mark',{method:'POST',body:{no:p.no,memo:v}}).then(function(j){
+        if(j.ok){ME.marks[String(p.no)]={liked:j.liked,visited:j.visited,memo:j.memo};}
+      }).catch(function(){});
+    },700);
+  });
+  if(ME.isAdmin){
+    $('admEdit').onclick=function(){openEdit(p);};
+    $('admHide').onclick=function(){adminPlace({action:(p.hidden?'show':'hide'),no:p.no});};
+    $('admDel').onclick=function(){
+      $('admDel').textContent='정말 삭제?';
+      $('admDel').onclick=function(){adminPlace({action:'delete',no:p.no});};
+    };
+  }
+  loadReviews(p.no);
+}
+function selectAddr(){
+  var box=$('addrBox');if(!box)return;
+  try{
+    var r=document.createRange();r.selectNodeContents(box);
+    var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+    toast('주소를 잡았어요 — 길게 눌러 복사하세요');
+  }catch(e){toast('주소를 길게 눌러 복사해 주세요');}
+}
+function renderStars(cur){
+  var h='<div class="stars" id="starPick" data-v="'+cur+'">';
+  for(var i=1;i<=5;i++){h+='<button type="button" data-star="'+i+'" class="'+(i<=cur?'on':'')+'">★</button>';}
+  return h+'</div>';
+}
+function loadReviews(no){
+  api('api/reviews?no='+no).then(function(j){
+    reviewCache[no]=j;
+    var cnt=$('revCount');if(cnt)cnt.textContent=j.count?('★ '+j.avg+' · '+j.count+'개'):'';
+    var list=$('revList');if(!list)return;
+    if(!j.items.length){list.innerHTML='<p class="revempty">아직 리뷰가 없어요. 첫 리뷰를 남겨 보세요.</p>';}
+    else{
+      list.innerHTML=j.items.map(function(r){
+        return '<div class="rev'+(r.mine?' hd':'')+'">'+
+          '<div class="revtop"><b>'+esc(r.author)+'</b>'+(r.rating?'<span class="s">'+stars(r.rating)+'</span>':'')+
+          '<span>'+esc((r.ts||'').replace('T',' ').slice(0,16))+'</span>'+
+          (r.mine?'<button class="del" type="button" data-rid="'+r.id+'">삭제</button>':'')+'</div>'+
+          (r.text?'<div class="revtext">'+esc(r.text)+'</div>':'')+
+        '</div>';
+      }).join('');
+      Array.prototype.forEach.call(list.querySelectorAll('[data-rid]'),function(b){
+        b.onclick=function(){
+          api('api/reviews/delete',{method:'POST',body:{id:+b.getAttribute('data-rid')}}).then(function(x){
+            if(x.ok){toast('리뷰를 지웠어요');loadReviews(no);refreshPlace(no);}
+            else{toast('지우지 못했어요');}
+          }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+        };
+      });
+    }
+    var w=$('revWrite');
+    if(w&&!w.dataset.ready){
+      w.dataset.ready='1';
+      w.innerHTML=renderStars(0)+
+        '<textarea class="revtxt" id="revText" maxlength="300" placeholder="한 줄 리뷰 — 예) 12시 전에 가면 바로 앉아요" style="margin-top:6px"></textarea>'+
+        '<input class="inp" id="revName" maxlength="20" placeholder="표시 이름 (예: 김과장)" style="margin-top:6px">'+
+        '<button class="btn kb wide" type="button" id="revSend" style="margin-top:6px">리뷰 남기기</button>';
+      w.querySelector('#starPick').addEventListener('click',function(ev){
+        var t=ev.target;
+        if(!t.getAttribute||!t.getAttribute('data-star'))return;
+        var v=+t.getAttribute('data-star');
+        var box=w.querySelector('#starPick');box.dataset.v=String(v);
+        Array.prototype.forEach.call(box.querySelectorAll('button'),function(b2){
+          b2.classList.toggle('on',+b2.getAttribute('data-star')<=v);
+        });
+      });
+      w.querySelector('#revSend').onclick=function(){
+        var rating=+w.querySelector('#starPick').dataset.v||0;
+        var text=w.querySelector('#revText').value.trim();
+        var author=w.querySelector('#revName').value.trim();
+        if(!rating&&!text){toast('별점이나 한 줄을 남겨 주세요');return;}
+        api('api/reviews',{method:'POST',body:{no:no,rating:rating,text:text,author:author}}).then(function(x){
+          if(!x.ok){toast('리뷰를 남기지 못했어요');return;}
+          toast('리뷰를 남겼어요');
+          w.querySelector('#revText').value='';
+          loadReviews(no);refreshPlace(no);
+        }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+      };
+    }
+  }).catch(function(){
+    var list=$('revList');if(list)list.innerHTML='<p class="revempty">리뷰를 불러오지 못했어요.</p>';
+  });
+}
+function refreshPlace(no){
+  api('api/reviews?no='+no).then(function(j){
+    var p=placeByNo(no);if(!p)return;
+    p.rc=j.count;p.ravg=j.avg;
+    var cnt=$('revCount');if(cnt)cnt.textContent=j.count?('★ '+j.avg+' · '+j.count+'개'):'';
+    renderList();
+  }).catch(function(){});
+}
+
+/* ── 뽑기 ─────────────────────────────────── */
+function openRoll(){
+  var rows=filtered();
+  if(!rows.length){toast('조건에 맞는 식당이 없어요');return;}
+  $('rollSheet').hidden=false;
+  $('rollScope').textContent='지금 걸러진 '+rows.length+'곳에서 한 곳을 골라 드려요.';
+  $('rollOpen').hidden=true;
+  $('slot').textContent='준비…';
+  $('slotSub').textContent='🎲 눌러서 돌려 보세요';
+  $('slotBadges').innerHTML='';
+  spin(rows);
+}
+function spin(rows){
+  var box=$('spinBox');box.classList.add('rolling');
+  $('rollGo').disabled=true;
+  var pool=rows.slice();
+  var n=0;
+  var total=26+Math.floor(Math.random()*8);
+  clearInterval(rollTimer);
+  rollTimer=setInterval(function(){
+    var p=pool[Math.floor(Math.random()*pool.length)];
+    $('slot').textContent=p.name;
+    $('slotSub').textContent=(REGION_EMOJI[p.region]||'')+' '+regionLabel(p.region)+' · '+p.price;
+    $('slotBadges').innerHTML='';
+    n++;
+    if(n>=total){
+      clearInterval(rollTimer);
+      var finalPick=pool[Math.floor(Math.random()*pool.length)];
+      rollPick=finalPick;
+      box.classList.remove('rolling');
+      $('slot').textContent=finalPick.name;
+      $('slotSub').textContent=(REGION_EMOJI[finalPick.region]||'')+' '+regionLabel(finalPick.region)+' · '+finalPick.price;
+      $('slotBadges').innerHTML=finalPick.badges.map(function(b){return b==='blue'?'<span class="bd blue">🔵 블루리본</span>':'<span class="bd mich">🔴 미쉐린</span>';}).join('');
+      $('rollOpen').hidden=false;
+      $('rollGo').disabled=false;
+      try{localStorage.setItem(PICK_KEY,String(finalPick.no));}catch(e){}
+    }
+  },65);
+}
+
+/* ── 공지 ─────────────────────────────────── */
+function openNotice(){
+  var host=$('releaseList');host.innerHTML='';
+  RELEASES.forEach(function(r){
+    var d=document.createElement('div');d.className='rel';
+    d.innerHTML='<div class="rt">'+esc(r.title)+'<span class="rd">v'+esc(r.v)+'</span></div>'+
+      '<ul>'+r.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>';
+    host.appendChild(d);
+  });
+  var up=(DATA&&DATA.updates)||[];
+  if(up.length){
+    var uh=document.createElement('div');
+    uh.innerHTML='<h3 style="margin:10px 0 4px">가이드 이력</h3>'+up.map(function(u){
+      return '<div class="rel"><div class="rt">'+esc(u.when)+'<span class="rd">'+esc(u.title||'')+'</span></div><ul>'+
+        (u.items||[]).map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul></div>';
+    }).join('');
+    host.appendChild(uh);
+  }
+  var pref=$('prefaceBox');
+  if(DATA&&DATA.preface&&DATA.preface.length&&!pref.dataset.ready){
+    pref.dataset.ready='1';
+    pref.innerHTML='<h3 style="margin:10px 0 4px">여는 글</h3><div class="rel" style="display:flex;flex-direction:column;gap:6px">'+
+      DATA.preface.map(function(t){return '<p style="margin:0;font-size:11.5px;line-height:1.65;color:var(--ink2)">'+esc(t)+'</p>';}).join('')+
+      '<p style="margin:0;text-align:right;font-size:11px;color:var(--muted)">'+(DATA.edition||'2026. 10.')+' 정준영</p></div>';
+  }
+  $('noticeSheet').hidden=false;
+  try{localStorage.setItem(NOTICE_SEEN,VERSION);}catch(e){}
+}
+
+/* ── 관리자 ───────────────────────────────── */
+function openCodeSheet(){
+  var body=$('codeBody');
+  if(ME.isAdmin){
+    $('codeTitle').textContent='🔑 관리자';
+    body.innerHTML='<div class="adm"><div style="font-size:12px;font-weight:800">'+(ME.isOwner?'방장':'관리자')+'로 열려 있어요'+(ME.adminName?' · '+esc(ME.adminName):'')+'</div>'+
+      '<div class="hist">식당 추가·수정·숨김은 화면 아래 목록에서 식당을 열어 <b>관리</b> 칸에서 하시면 돼요.</div>'+
+      '<button class="btn kb wide" type="button" id="admNew">＋ 새 식당 추가</button>'+
+      (ME.isOwner?'<button class="btn wide" type="button" id="admCode">🔑 관리자 코드 보기</button>':'')+
+      '</div><div id="codeExtra"></div>';
+    $('codeSheet').hidden=false;
+    var nb=$('admNew');if(nb)nb.onclick=function(){openEdit(null);};
+    var cb=$('admCode');if(cb)cb.onclick=showOwnerCode;
+    return;
+  }
+  $('codeTitle').textContent='🔑 관리자 등록';
+  body.innerHTML='<div class="adm">'+
+    '<div class="fld">등록 코드<input class="inp" id="codeIn" inputmode="numeric" maxlength="6" placeholder="6자리 코드"></div>'+
+    '<div class="fld">표시 이름<input class="inp" id="codeName" maxlength="20" placeholder="예: 정준영"></div>'+
+    '<button class="btn kb wide" type="button" id="codeGo">등록하기</button>'+
+    '<div class="hist">방장에게 받은 코드를 넣으면 식당 추가·수정을 할 수 있어요.</div>'+
+    '</div>';
+  $('codeSheet').hidden=false;
+  $('codeGo').onclick=function(){
+    var code=$('codeIn').value.replace(/\D/g,'');
+    var name=$('codeName').value.trim();
+    api('api/admin/join',{method:'POST',body:{code:code,name:name}}).then(function(j){
+      if(!j.ok){toast('코드가 맞지 않아요');return;}
+      ME.isAdmin=true;ME.adminName=j.name;
+      toast('관리자로 등록했어요');$('codeSheet').hidden=true;refreshListUI();
+    }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+  };
+}
+function showOwnerCode(){
+  api('api/admin/code').then(function(j){
+    var ex=$('codeExtra');
+    if(!j.ok){if(ex)ex.innerHTML='<p class="hist">코드를 불러오지 못했어요.</p>';return;}
+    if(ex)ex.innerHTML='<div class="adm" style="margin-top:7px"><div style="font-size:11px;font-weight:800;color:var(--muted)">관리자 등록 코드</div>'+
+      '<div class="code">'+esc(j.code)+'</div>'+
+      '<div class="hist">이 코드를 관리자에게 알려 주세요. 등록 화면은 상단 🎗️ 를 다섯 번 누르거나 아래 개발자 줄을 길게 누르면 열려요.</div>'+
+      '<button class="btn sm wide" type="button" id="codeNew">🔄 코드 새로 발급</button>'+
+      '<div class="hist" id="admList">'+(j.admins&&j.admins.length?('등록된 관리자: '+j.admins.map(function(a){return esc(a.name);}).join(', ')):'아직 등록된 관리자가 없어요.')+'</div></div>';
+    var nb=$('codeNew');if(nb)nb.onclick=function(){
+      api('api/admin/code',{method:'POST',body:{}}).then(function(x){
+        if(x.ok){toast('새 코드: '+x.code);showOwnerCode();}
+      }).catch(function(){});
+    };
+  }).catch(function(){});
+}
+function openEdit(p){
+  var isNew=!p;
+  $('editTitle').textContent=isNew?'＋ 새 식당':'✏️ 식당 고치기';
+  var v=p||{no:0,name:'',sub:'',desc:'',addr:'',price:'',badges:[],note:'',region:'near'};
+  var opts=DATA.regions.map(function(r){return '<option value="'+r.key+'"'+(v.region===r.key?' selected':'')+'>'+esc(r.label)+'</option>';}).join('');
+  $('editBody').innerHTML=
+    '<div class="fld">이름<input class="inp" id="eName" maxlength="60" value="'+esc(v.name)+'"></div>'+
+    '<div class="f2"><div class="fld">부제(원문)<input class="inp" id="eSub" value="'+esc(v.sub||'')+'"></div>'+
+    '<div class="fld">권역<select class="inp" id="eRegion">'+opts+'</select></div></div>'+
+    '<div class="fld">설명<textarea class="inp" id="eDesc" style="min-height:60px">'+esc(v.desc)+'</textarea></div>'+
+    '<div class="fld">주소<input class="inp" id="eAddr" value="'+esc(v.addr)+'"></div>'+
+    '<div class="fld">가격대<input class="inp" id="ePrice" value="'+esc(v.price)+'"></div>'+
+    '<div class="fld">각주<input class="inp" id="eNote" value="'+esc(v.note||'')+'"></div>'+
+    '<div class="acts2"><label class="chip'+(v.badges.indexOf('blue')>=0?' on':'')+'" id="eBlue">🔵 블루리본</label>'+
+    '<label class="chip'+(v.badges.indexOf('michelin')>=0?' on':'')+'" id="eMich">🔴 미쉐린</label></div>'+
+    '<div class="acts2"><button class="btn dark" type="button" id="eSave">저장</button>'+
+    '<button class="btn" type="button" data-close="editSheet">취소</button></div>';
+  $('editSheet').hidden=false;
+  var blue=v.badges.indexOf('blue')>=0,mich=v.badges.indexOf('michelin')>=0;
+  $('eBlue').onclick=function(){blue=!blue;$('eBlue').classList.toggle('on',blue);};
+  $('eMich').onclick=function(){mich=!mich;$('eMich').classList.toggle('on',mich);};
+  $('eSave').onclick=function(){
+    var badges=[];if(blue)badges.push('blue');if(mich)badges.push('michelin');
+    var body={action:'save',no:v.no||0,name:$('eName').value,sub:$('eSub').value,desc:$('eDesc').value,
+      addr:$('eAddr').value,price:$('ePrice').value,note:$('eNote').value,region:$('eRegion').value,badges:badges};
+    api('api/admin/place',{method:'POST',body:body}).then(function(j){
+      if(!j.ok){toast(j.error==='forbidden'?'권한이 없어요':'저장하지 못했어요');return;}
+      toast(isNew?'식당을 추가했어요':'저장했어요');
+      $('editSheet').hidden=true;$('detailSheet').hidden=true;
+      reloadData();
+    }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+  };
+}
+function adminPlace(body){
+  api('api/admin/place',{method:'POST',body:body}).then(function(j){
+    if(!j.ok){toast(j.error==='forbidden'?'권한이 없어요':'처리하지 못했어요');return;}
+    toast(body.action==='delete'?'삭제했어요':(body.action==='hide'?'목록에서 숨겼어요':'다시 표시해요'));
+    $('detailSheet').hidden=true;reloadData();
+  }).catch(function(){toast('연결이 잠깐 끊겼어요');});
+}
+function refreshListUI(){
+  renderList();
+}
+function reloadData(){
+  api('api/load').then(function(j){
+    if(j&&j.ok){DATA=j;renderTop();renderTabs();renderList();}
+  }).catch(function(){});
+}
+
+/* ── 시작 ─────────────────────────────────── */
+function boot(){
+  $('verChip').textContent='v'+VERSION;
+  if(DATA&&DATA.ok){
+    renderTop();renderTabs();renderList();
+    var seen=null;try{seen=localStorage.getItem(NOTICE_SEEN);}catch(e){}
+    if(seen!==VERSION)setTimeout(openNotice,600);
+  }else{
+    api('api/load').then(function(j){
+      if(!j.ok){$('list').innerHTML='<p class="empty">목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return;}
+      DATA=j;renderTop();renderTabs();renderList();
+    }).catch(function(){
+      $('list').innerHTML='<p class="empty">목록을 불러오지 못했어요.</p>';
+    });
+  }
+  api('api/me').then(function(j){
+    if(!j.ok)return;
+    ME=j;renderList();
+  }).catch(function(){});
+}
+$('noticeBtn').onclick=openNotice;
+$('buildBtn').onclick=function(){$('buildSheet').hidden=false;preloadBundle(false);};
+var bundleUrl=null,bundleFetching=false;
+function preloadBundle(explicit){
+  if(bundleUrl||bundleFetching)return;
+  bundleFetching=true;
+  fetch('api/bundle').then(function(r){return r.blob();}).then(function(b){
+    bundleUrl=URL.createObjectURL(b);bundleFetching=false;
+    if(explicit){saveBundle();}
+  }).catch(function(){bundleFetching=false;if(explicit)toast('설치 파일을 받지 못했어요');});
+}
+function saveBundle(){
+  if(!bundleUrl){toast('준비 중이에요. 잠시 뒤 다시 눌러 주세요');preloadBundle(true);return;}
+  var a=document.createElement('a');
+  a.href=bundleUrl;a.download='yellow-ribbon.zip';a.rel='noopener';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},1500);
+  var chip=$('bundleChip');if(chip)chip.textContent='받았어요';
+  toast('설치 파일을 내려받아요');
+}
+$('bundleBtn').onclick=function(){if(bundleUrl){saveBundle();}else{$('bundleChip').textContent='준비 중…';preloadBundle(true);}};
+$('rollBtn').onclick=openRoll;
+$('rollGo').onclick=function(){var rows=filtered();if(rows.length)spin(rows);};
+$('rollOpen').onclick=function(){if(rollPick){$('rollSheet').hidden=true;openDetail(rollPick.no);}};
+$('q').addEventListener('input',function(){
+  state.q=this.value;
+  $('qClear').hidden=!this.value;
+  renderList();
+});
+$('qClear').onclick=function(){$('q').value='';state.q='';$('qClear').hidden=true;renderList();};
+Array.prototype.forEach.call(document.querySelectorAll('#chips .chip'),function(b){
+  b.onclick=function(){
+    var k=b.getAttribute('data-chip');
+    state.chips[k]=!state.chips[k];
+    b.classList.toggle('on',!!state.chips[k]);
+    renderList();
+  };
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(!t||!t.getAttribute)return;
+  var c=t.getAttribute('data-close');
+  if(c){var el=$(c);if(el)el.hidden=true;}
+});
+/* 관리자로 들어가는 문: 상단 🎗️ 다섯 번 / 개발자 줄 길게 */
+var taps=0,tapTimer=null;
+$('emblem').addEventListener('click',function(){
+  taps++;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){taps=0;},1800);
+  if(taps>=5){taps=0;openCodeSheet();}
+});
+var pressTimer=null;
+$('footbar').addEventListener('touchstart',function(){pressTimer=setTimeout(openCodeSheet,800);},{passive:true});
+$('footbar').addEventListener('touchend',function(){clearTimeout(pressTimer);});
+$('footbar').addEventListener('touchmove',function(){clearTimeout(pressTimer);});
+boot();
+})();
+</script>
+</body>
+</html>
