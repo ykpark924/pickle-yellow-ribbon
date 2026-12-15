@@ -235,6 +235,7 @@ textarea.memo{min-height:56px;resize:vertical}
 <div class="sheet" id="detailSheet" hidden>
   <button class="veil" type="button" data-close="detailSheet" aria-label="닫기"></button>
   <div class="panel" id="detailPanel" role="dialog" aria-modal="true"></div>
+  <div id="mapStash" hidden><a class="btn sm" id="mapLink" href="prompt:옐로리본 가이드에서 마지막에 본 식당 주소로 지도를 열어 줘" style="flex:1 1 auto">🗺 지도로 보기</a></div>
 </div>
 
 <!-- 뽑기 -->
@@ -380,10 +381,14 @@ textarea.memo{min-height:56px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var VERSION='2026.12.16-r1';
+var VERSION='2026.12.16-r2';
 var NOTICE_SEEN='yr_notice_seen';
 var PICK_KEY='yr_pick';
 var RELEASES=[
+ {v:"2026.12.16-r2", when:"2026-12-16", title:"🗺️ 상세 화면의 주소 복사 · 지도 보기 개선", items:[
+  '식당 상세 화면에서 "📋 주소 복사" 버튼으로 바로 주소를 복사할 수 있어요.',
+  '식당 상세 화면의 "🗺 지도로 보기" 버튼이 정상 동작하도록 고쳤어요.'
+ ]},
  {v:"2026.12.16-r1", when:"2026-12-16", title:"🎗️ 옐로리본 가이드가 열렸습니다", items:[
   '강남 점심 83곳을 다섯 갈래로 나눠 담았어요. 회사 근처 · 회사에서 조금 떨어진 곳 · 회사 건너편 · 서초동 쪽 · Coffee 예요.',
   '식당 이름·메뉴·주소로 찾고, 블루리본 · 미쉐린 · 1만원 이하 · 찜·가본 곳으로 걸러 볼 수 있어요.',
@@ -518,6 +523,8 @@ function openDetail(no){
   var p=placeByNo(no);if(!p)return;
   try{localStorage.setItem(PICK_KEY,String(no));}catch(e){}
   var m=marksOf(no);
+  var mapLink=$('mapLink'),stash=$('mapStash');
+  if(mapLink&&stash)stash.appendChild(mapLink);
   var panel=$('detailPanel');
   panel.innerHTML=
     '<div class="ph"><h2><span style="font-family:\'JetBrains Mono\',monospace;font-size:15px;color:#2A2118;background:var(--kb);border-radius:7px;padding:2px 7px;margin-right:6px">'+String(p.no).padStart(2,'0')+'</span>'+esc(p.name)+(p.sub?' <span style="font-size:11.5px;color:var(--muted);font-weight:700">'+esc(p.sub)+'</span>':'')+'</h2>'+
@@ -530,7 +537,7 @@ function openDetail(no){
     '<div class="prow">💸 <b>'+esc(p.price)+'</b></div>'+
     '<div class="addrcopy" id="addrBox">📍 '+esc(p.addr)+'</div>'+
     '<div class="acts2">'+
-      '<button class="btn sm" type="button" id="copyAddr">📋 주소 위주기</button>'+
+      '<button class="btn sm" type="button" id="copyAddr">📋 주소 복사</button>'+
       '<span id="mapSlot" style="display:flex;flex:1 1 auto;min-width:0"></span>'+
     '</div>'+
     '<div class="sect"><h3>내 기록</h3>'+
@@ -551,15 +558,7 @@ function openDetail(no){
     '</div></div>':'');
   $('detailSheet').hidden=false;
   var mapSlot=$('mapSlot');
-  if(mapSlot){
-    var mapA=document.createElement('a');
-    mapA.className='btn sm';
-    mapA.id='mapLink';
-    mapA.href='prompt:옐로리본 가이드에서 마지막에 본 식당 주소로 지도를 열어 줘';
-    mapA.textContent='🗺 지도로 보기';
-    mapA.style.flex='1 1 auto';
-    mapSlot.appendChild(mapA);
-  }
+  if(mapSlot&&mapLink){mapSlot.appendChild(mapLink);}
 
   $('copyAddr').onclick=function(){selectAddr();};
   $('mLike').onclick=function(){toggleMark(p.no,'liked');setTimeout(function(){openDetail(p.no);},220);};
@@ -589,7 +588,7 @@ function selectAddr(){
   try{
     var r=document.createRange();r.selectNodeContents(box);
     var s=window.getSelection();s.removeAllRanges();s.addRange(r);
-    toast('주소를 잡았어요 — 길게 눌러 복사하세요');
+    toast('주소를 선택했어요 — 길게 눌러 복사하세요');
   }catch(e){toast('주소를 길게 눌러 복사해 주세요');}
 }
 function renderStars(cur){
