@@ -47,6 +47,10 @@ body{
 .ver{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--muted);padding:2px 5px;border-radius:5px;background:var(--sunk);white-space:nowrap}
 .icobtn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink2);font-size:14px;cursor:pointer}
 .icobtn:active{transform:translateY(1px)}
+.icobtn.build{width:auto;padding:0 9px;gap:4px;font-size:11px;font-weight:800;background:var(--kb);border-color:var(--kb-deep);color:#2A2118;white-space:nowrap}
+.build-label{display:inline}
+@media (max-width:479px){.ver{display:none}}
+@media (max-width:374px){.build-label{display:none}}
 /* ── 리본 띠 ───────────────────────────────── */
 .ribbon{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--kb) 0%,var(--kb) 62%,var(--kb-deep) 62%,var(--kb-deep) 76%,#3B2A1B 76%,#3B2A1B 100%);opacity:.9}
 /* ── 검색 ─────────────────────────────────── */
@@ -206,7 +210,7 @@ textarea.memo{min-height:56px;resize:vertical}
       <span class="ubadge" id="usersBadge" title="함께 쓰는 사람 수" hidden>1명</span>
       <span class="ver" id="verChip">v…</span>
       <button class="icobtn" id="noticeBtn" type="button" title="공지 · 업데이트 내역" aria-label="공지">📢</button>
-      <button class="icobtn" id="buildBtn" type="button" title="앱 설치 · 설치 파일 받기" aria-label="앱 설치">📲</button>
+      <button class="icobtn build" id="buildBtn" type="button" title="📲 앱 설치 · 설치 파일 받기" aria-label="앱 설치"><span aria-hidden="true">📲</span><span class="build-label">앱 설치</span></button>
     </div>
   </header>
 
@@ -855,7 +859,7 @@ function boot(){
 // 함께 쓰는 사람 수 — 서버가 방장일 때만 값을 준다. 화면에는 숫자와 '명'만 적는다.
 function renderUsersBadge(){
   var el=$('usersBadge');if(!el)return;
-  var st=ME.ownerStats;
+  var st=ME.owner_stats||ME.ownerStats;
   var total=st?(parseInt(st.total_users,10)||0):0;
   if(total<=0){el.hidden=true;el.textContent='';el.removeAttribute('title');return;}
   el.textContent=total+'명';

@@ -72,6 +72,10 @@ CREATE TABLE IF NOT EXISTS history(
   who TEXT DEFAULT '', action TEXT DEFAULT '', target TEXT DEFAULT '', detail TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS app_visitors(
+  user_id TEXT PRIMARY KEY, name TEXT DEFAULT '', role TEXT DEFAULT '',
+  first_seen REAL DEFAULT 0, last_seen REAL DEFAULT 0
+);
 """
 
 
@@ -130,6 +134,80 @@ def role_of():
 
 def is_owner():
     return role_of() == "owner"
+
+
+# ---------------------------------------------------------------- 사용자 수 (방장만)
+# 정상 호출(owner·member)이 올 때마다 사람별로 한 줄씩 남긴다. 익명(viewer)은 넣지 않는다.
+def record_visitor(conn, uid, role, name=""):
+    uid = (uid or "").strip()
+    if not uid or role not in ("owner", "member"):
+        return
+    ts = time.time()
+    try:
+        conn.execute(
+            "INSERT INTO app_visitors(user_id,name,role,first_seen,last_seen) VALUES(?,?,?,?,?)"
+            " ON CONFLICT(user_id) DO UPDATE SET last_seen=excluded.last_seen,"
+            " role=CASE WHEN app_visitors.role='owner' THEN 'owner' ELSE excluded.role END,"
+            " name=CASE WHEN excluded.name!='' THEN excluded.name ELSE app_visitors.name END",
+            (uid, (name or "").strip()[:24], role, ts, ts),
+        )
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass
+
+
+def owner_stats(conn):
+    """방장 화면에만 내려 줄 사용자 수. total_users = 본인 포함, member_users = 본인 외."""
+    rows = conn.execute("SELECT user_id, role FROM app_visitors").fetchall()
+    members = sum(1 for r in rows if (r["role"] or "") != "owner")
+    return {"total_users": len(rows), "member_users": members}
+
+
+def seed_app_visitors(conn):
+    """처음 한 번: 이 앱을 이미 쓰던 사람(리뷰·찜·관리자·기록의 uid)을 사용자 수에 채운다."""
+    if get_meta(conn, "migr_app_visitors") == "1":
+        return
+    uids = set()
+    for table in ("reviews", "marks", "admins", "history"):
+        try:
+            for r in conn.execute("SELECT DISTINCT uid FROM %s WHERE uid<>''" % table):
+                if r["uid"]:
+                    uids.add(r["uid"])
+        except sqlite3.OperationalError:
+            continue
+    ts = time.time()
+    for uid in uids:
+        try:
+            conn.execute(
+                "INSERT INTO app_visitors(user_id,name,role,first_seen,last_seen)"
+                " VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO NOTHING",
+                (uid, "", "member", ts, ts),
+            )
+        except sqlite3.OperationalError:
+            pass
+    set_meta(conn, "migr_app_visitors", "1")
+    conn.commit()
+
+
+@app.before_request
+def _touch_app_visitor():
+    """이 앱을 여는 정상 호출마다 그 사람을 사용자 수에 남긴다 (익명은 빠진다)."""
+    if not request.path.startswith("/api/"):
+        return None
+    uid = uid_of()
+    role = role_of()
+    if not uid or role not in ("owner", "member"):
+        return None
+    try:
+        conn = connect()
+        try:
+            ensure_seeded(conn)
+            record_visitor(conn, uid, role)
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001  (사용자 수 기록 때문에 요청을 막지 않는다)
+        pass
+    return None
 
 
 def is_admin(conn, uid):
@@ -242,9 +320,15 @@ def api_me():
                 mine.append({"id": r["id"], "no": r["no"], "rating": r["rating"],
                              "text": r["text"], "ts": r["ts"]})
         admin = is_admin(conn, uid)
+        if is_owner():
+            seed_app_visitors(conn)
+            record_visitor(conn, uid, "owner")
+        elif role_of() == "member":
+            record_visitor(conn, uid, "member")
         return jsonify(ok=True, uid=uid, role=role_of() or ("owner" if is_owner() else "member"),
                        isOwner=is_owner(), isAdmin=admin, adminName=admin_name(conn, uid),
-                       marks=marks, myReviews=mine, version=VERSION)
+                       marks=marks, myReviews=mine, version=VERSION,
+                       **({"owner_stats": owner_stats(conn)} if is_owner() else {}))
     finally:
         conn.close()
 
